@@ -1,15 +1,17 @@
 import { createUmi } from "@metaplex-foundation/umi-bundle-defaults";
 import { dasApi } from "@metaplex-foundation/digital-asset-standard-api";
-import { collection } from "./constants";
-import assert from "assert";
+import { config } from "dotenv";
+config();
 
-export const getAssets = async (endpoint: string) => {
-  const umi = createUmi(endpoint).use(dasApi());
+const collection = process.env.COLLECTION as string;
+const rpc_url = process.env.RPC_URL as string;
+
+export const getAssets = async (page: number) => {
+  const umi = createUmi(rpc_url).use(dasApi());
   const assets = await umi.rpc.getAssetsByGroup({
     groupKey: "collection",
     groupValue: collection,
+    page,
   });
-  assert(assets.total > 0, "No assets found");
-
   return assets;
 };
